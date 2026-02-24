@@ -1,0 +1,258 @@
+@model pos_billing_system.Models.Bill
+@{
+    ViewData["Title"] = "Invoice";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body p-5">
+                    <!-- Invoice Header -->
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h2 class="text-primary mb-1">INVOICE</h2>
+                            <p class="text-muted mb-0">#@Model.BillNumber</p>
+                        </div>
+                        <div class="text-end">
+                            <h4 class="fw-bold mb-1">@(ViewBag.StoreName ?? "Smart POS")</h4>
+                            @if (!string.IsNullOrEmpty(ViewBag.StoreGst))
+                            {
+                                <p class="text-muted mb-0 small">GST: @ViewBag.StoreGst</p>
+                            }
+                            <p class="text-muted mb-0 small">@(ViewBag.StoreAddress ?? "123 Store Street")</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Invoice Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Date:</strong> @Model.CreatedAt.ToString("MMMM dd, yyyy")</p>
+                            <p class="mb-1"><strong>Time:</strong> @Model.CreatedAt.ToString("hh:mm tt")</p>
+                            <p class="mb-0"><strong>Cashier:</strong> @Model.User?.FullName</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="mb-1"><strong>Payment History:</strong></p>
+                            <ul class="list-unstyled mb-0">
+                                @if(Model.Payments != null && Model.Payments.Any())
+                                {
+                                    foreach(var p in Model.Payments)
+                                    {
+                                        <li>
+                                            <small>@p.PaymentDate.ToString("dd/MM/yy"):</small> 
+                                            @p.PaymentMethod - <span class="badge bg-success">@p.PaymentStatus</span>
+                                            (₹@p.Amount.ToString("N2"))
+                                        </li>
+                                    }
+                                }
+                                else
+                                {
+                                    <li><span class="badge bg-warning text-dark">Unpaid</span></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div class="table-responsive mb-4">
+                        <table class="table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{int index = 1;}
+                                @foreach (var item in Model.BillItems)
+                                {
+                                    <tr>
+                                        <td>@(index++)</td>
+                                        <td>
+                                            <strong>@item.Product?.ProductName</strong>
+                                            <br>
+                                            <small class="text-muted">@item.Product?.SKU</small>
+                                        </td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-end">₹@item.Price.ToString("N2")</td>
+                                        <td class="text-end">₹@item.Total.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totals -->
+                    <div class="row">
+                        <div class="col-md-6"></div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <td class="text-end">Subtotal:</td>
+                                        <td class="text-end" style="width: 120px;">₹@Model.Subtotal.ToString("N2")</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-end">Tax (18%):</td>
+                                        <td class="text-end">₹@Model.Tax.ToString("N2")</td>
+                                    </tr>
+                                    <tr class="border-top">
+                                        <td class="text-end"><strong>Total:</strong></td>
+                                        <td class="text-end"><strong class="fs-4">₹@Model.Total.ToString("N2")</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Footer -->
+                    <div class="text-center mt-4">
+                        <p class="mb-1">Thank you for your purchase!</p>
+                        <p class="text-muted small mb-0">Please keep this invoice for your records.</p>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="card-footer bg-white d-flex justify-content-between">
+                    @if (Model.CustomerId.HasValue)
+                    {
+                        <a asp-controller="Bnpl" asp-action="CustomerDetails" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Back
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Billing" asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i> Back
+                        </a>
+                    }
+                    <div>
+                        <button class="btn btn-outline-primary me-2" onclick="window.print()">
+                            <i class="bi bi-printer me-1"></i> Print
+                        </button>
+                        <a asp-action="PrintInvoice" asp-route-id="@Model.BillId" class="btn btn-primary" target="_blank">
+                            <i class="bi bi-download me-1"></i> Download
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        @@media print {
+            /* 1. Page Setup for Thermal Printer */
+            @@page {
+                margin: 0mm;  /* minimal margins */
+            }
+
+            /* 2. Hide Everything Non-Essential */
+            .sidebar, .top-bar, .card-footer, .navbar, header, footer, .actions, .btn, hr {
+                display: none !important;
+            }
+
+            /* 3. Main Container Reset */
+            body, .app-container, .main-content, .content-wrapper {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                background: white !important;
+                display: block !important;
+                overflow: visible !important;
+            }
+
+            /* 4. Thermal Invoice Wrapper */
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                padding: 5px !important; /* Small padding safe zone */
+                width: 100% !important;
+                max-width: 80mm; /* Standard max width for 80mm paper, prevents stretching on A4 preview */
+            }
+
+            .card-body {
+                padding: 0 !important;
+            }
+
+            /* 5. Typography */
+            body {
+                font-family: 'Courier New', Courier, monospace; /* Monospace looks like receipt */
+                font-size: 12px;
+                color: black;
+                line-height: 1.2;
+            }
+
+            h2 { font-size: 16px; font-weight: bold; text-align: center; margin-bottom: 5px; }
+            h4 { font-size: 14px; font-weight: bold; text-align: center; margin: 2px 0; }
+            p { margin-bottom: 2px; font-size: 12px; }
+            .small { font-size: 10px; }
+            
+            /* Center Align Header Info */
+            .d-flex.justify-content-between.align-items-start.mb-4 {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 10px !important;
+            }
+            .text-end { text-align: center !important; } /* Force center for store info in header */
+            
+            /* 6. Layout Adjustments */
+            .row {
+                display: block !important;
+                margin: 0 !important;
+            }
+            .col-md-6 {
+                width: 100% !important;
+                display: block !important;
+                margin-bottom: 5px;
+                text-align: left;
+            }
+            /* Align the "Payment History" section to left or clean up */
+            .col-md-6.text-md-end { text-align: left !important; }
+
+            /* 7. Table Formatting */
+            .table-responsive { overflow: visible !important; }
+            table { width: 100% !important; border-collapse: collapse; margin-bottom: 10px; }
+            th, td {
+                padding: 2px 0 !important;
+                font-size: 12px;
+                text-align: left;
+                border: none !important; /* Clean look */
+                border-bottom: 1px dashed #000 !important; /* Dashed separator */
+            }
+            th { border-top: 1px dashed #000 !important; font-weight: bold; }
+            
+            /* Columns formatting */
+            /* Hide Index column to save space */
+            th:first-child, td:first-child { display: none; } 
+            
+            /* Align Price/Total to right */
+            th.text-end, td.text-end { text-align: right !important; }
+            th.text-center, td.text-center { text-align: center !important; }
+            
+            /* Product Name wrap */
+            td:nth-child(2) { max-width: 120px; word-wrap: break-word; }
+
+            /* 8. Totals Section */
+            .table-borderless td {
+                border: none !important;
+                padding: 2px 0 !important;
+            }
+            /* Add top border to Totals block */
+            .col-md-6 table { border-top: 1px dashed #000; margin-top: 5px; }
+            
+            /* 9. Footer */
+            .text-center.mt-4 { margin-top: 10px !important; text-align: center !important; }
+        }
+    </style>
+}

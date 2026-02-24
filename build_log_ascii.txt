@@ -1,0 +1,33 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+C:\ASP.NET\POS\mvc\pos_billing_system\Views\Shared\_Layout.cshtml(62,27): error RZ1026: Encountered end tag "li" with no matching start tag.  Are your start/end tags properly balanced? [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\InventoryController.cs(28,45): error CS1061: 'DbSet<User>' does not contain a definition for 'FirstOrDefaultAsync' and no accessible extension method 'FirstOrDefaultAsync' accepting a first argument of type 'DbSet<User>' could be found (are you missing a using directive or an assembly reference?) [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\ProductController.cs(26,45): error CS1061: 'DbSet<User>' does not contain a definition for 'FirstOrDefaultAsync' and no accessible extension method 'FirstOrDefaultAsync' accepting a first argument of type 'DbSet<User>' could be found (are you missing a using directive or an assembly reference?) [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\StaffController.cs(95,21): warning CS8602: Dereference of a possibly null reference. [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\ReportController.cs(30,42): warning CS1998: This async method lacks 'await' operators and will run synchronously. Consider using the 'await' operator to await non-blocking API calls, or 'await Task.Run(...)' to do CPU-bound work on a background thread. [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(21,48): error CS0117: 'Role' does not contain a definition for 'Description' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(22,50): error CS0117: 'Role' does not contain a definition for 'Description' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(23,50): error CS0117: 'Role' does not contain a definition for 'Description' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(117,99): error CS0117: 'Category' does not contain a definition for 'CreatedAt' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(118,94): error CS0117: 'Category' does not contain a definition for 'CreatedAt' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(119,84): error CS0117: 'Category' does not contain a definition for 'CreatedAt' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+
+Build FAILED.
+
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\StaffController.cs(95,21): warning CS8602: Dereference of a possibly null reference. [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\ReportController.cs(30,42): warning CS1998: This async method lacks 'await' operators and will run synchronously. Consider using the 'await' operator to await non-blocking API calls, or 'await Task.Run(...)' to do CPU-bound work on a background thread. [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Views\Shared\_Layout.cshtml(62,27): error RZ1026: Encountered end tag "li" with no matching start tag.  Are your start/end tags properly balanced? [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\InventoryController.cs(28,45): error CS1061: 'DbSet<User>' does not contain a definition for 'FirstOrDefaultAsync' and no accessible extension method 'FirstOrDefaultAsync' accepting a first argument of type 'DbSet<User>' could be found (are you missing a using directive or an assembly reference?) [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Controllers\ProductController.cs(26,45): error CS1061: 'DbSet<User>' does not contain a definition for 'FirstOrDefaultAsync' and no accessible extension method 'FirstOrDefaultAsync' accepting a first argument of type 'DbSet<User>' could be found (are you missing a using directive or an assembly reference?) [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(21,48): error CS0117: 'Role' does not contain a definition for 'Description' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(22,50): error CS0117: 'Role' does not contain a definition for 'Description' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(23,50): error CS0117: 'Role' does not contain a definition for 'Description' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(117,99): error CS0117: 'Category' does not contain a definition for 'CreatedAt' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(118,94): error CS0117: 'Category' does not contain a definition for 'CreatedAt' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+C:\ASP.NET\POS\mvc\pos_billing_system\Data\DbInitializer.cs(119,84): error CS0117: 'Category' does not contain a definition for 'CreatedAt' [C:\ASP.NET\POS\mvc\pos_billing_system\pos_billing_system.csproj]
+    2 Warning(s)
+    9 Error(s)
+
+Time Elapsed 00:00:02.34
+
+Workload updates are available. Run `dotnet workload list` for more information.

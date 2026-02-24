@@ -1,0 +1,1105 @@
+@model List<pos_billing_system.Models.Product>
+@using pos_billing_system.Models.ViewModels
+@{
+    ViewData["Title"] = "POS Terminal";
+    Layout = null;
+    var cart = ViewBag.Cart as CartViewModel ?? new CartViewModel();
+    var categories = ViewBag.Categories as List<pos_billing_system.Models.Category> ?? new List<pos_billing_system.Models.Category>();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartPOS</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        :root {
+            --header-bg: #1e293b;
+            --body-bg: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --primary: #3b82f6;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+
+            /* Start of Tile Palette */
+            --tile-0: #3b82f6; /* Blue */
+            --tile-1: #8b5cf6; /* Purple */
+            --tile-2: #fde68a; /* Cream */
+            --tile-3: #10b981; /* Green */
+            --tile-4: #ec4899; /* Pink */
+            --tile-5: #f97316; /* Orange */
+            --tile-6: #14b8a6; /* Teal */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--body-bg);
+            height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        .pos-header {
+            height: 70px;
+            background-color: var(--header-bg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+        }
+
+        .user-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+
+        .search-area {
+            flex: 1;
+            max-width: 480px;
+            position: relative;
+            margin: 0 24px;
+        }
+
+        .search-area input {
+            width: 100%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 10px 16px 10px 40px;
+            color: white;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .search-area input:focus {
+            background: rgba(255,255,255,0.15);
+            outline: none;
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .search-area i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.5);
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
+
+        /* --- MAIN LAYOUT --- */
+        .pos-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* --- PRODUCT GRID (LEFT) --- */
+        .product-panel {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Categories */
+        .category-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            flex-shrink: 0;
+        }
+
+        .category-bar::-webkit-scrollbar { height: 0px; } /* Hide scrollbar */
+
+        .cat-pill {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .cat-pill:hover, .cat-pill.active {
+            background: var(--header-bg);
+            color: white;
+            border-color: var(--header-bg);
+        }
+
+        /* Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 20px;
+            padding-bottom: 24px;
+        }
+
+        .product-card {
+            aspect-ratio: 1;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-img {
+            width: 80%;
+            height: 60%;
+            object-fit: contain;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+            z-index: 2;
+        }
+
+        .product-title {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            z-index: 2;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-price {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 4px;
+            font-weight: 500;
+            z-index: 2;
+        }
+
+        .no-products-wrapper {
+            grid-column: 1 / -1; /* VERY IMPORTANT - span full grid */
+            height: 100%;
+            min-height: 300px; /* adjust if needed */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .no-products-icon {
+            font-size: 4rem;
+            opacity: 0.2;
+            margin-bottom: 16px;
+        }
+
+        /* Background Colors Cycle */
+        .card-bg-0 { background: var(--tile-0); color: white; }
+        .card-bg-1 { background: var(--tile-1); color: white; }
+        .card-bg-2 { background: var(--tile-2); color: var(--text-main); }
+        .card-bg-3 { background: var(--tile-3); color: white; }
+        .card-bg-4 { background: var(--tile-4); color: white; }
+        .card-bg-5 { background: var(--tile-5); color: white; }
+        .card-bg-6 { background: var(--tile-6); color: white; }
+
+        /* Out of Stock Overlay */
+        .oos-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .badge-oos {
+            background: #ef4444;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+
+        /* --- CART SIDEBAR (RIGHT) --- */
+        .cart-panel {
+            width: 400px;
+            background: white;
+            border-left: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -4px 0 16px rgba(0,0,0,0.05);
+            z-index: 40;
+        }
+
+        .cart-header {
+            padding: 24px;
+            border-bottom: 1px solid #f1f5f9;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f8fafc;
+        }
+        
+        .cart-item:last-child { margin-bottom: 0; border-bottom: none; }
+
+        .item-thumb {
+            width: 56px;
+            height: 56px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            flex-shrink: 0;
+            color: #94a3b8;
+        }
+
+        .item-details { flex: 1; min-width: 0; margin-right: 12px; }
+        .item-name { font-weight: 600; font-size: 14px; color: var(--text-main); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-price { font-size: 13px; color: var(--text-muted); }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 2px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            background: white;
+            border: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: 0.1s;
+        }
+        
+        .qty-btn:active { transform: scale(0.95); }
+        
+        .qty-val { width: 32px; text-align: center; font-size: 13px; font-weight: 600; }
+
+        .cart-footer {
+            padding: 24px;
+            background: white;
+            border-top: 1px solid #f1f5f9;
+            flex-shrink: 0;
+            margin-top: auto;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        .summary-row.total {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 16px;
+            margin-bottom: 24px;
+            padding-top: 16px;
+            border-top: 2px dashed #e2e8f0;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .pay-opt {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pay-opt:hover { background: #f8fafc; border-color: #cbd5e1; }
+        
+        .pay-opt.active {
+            background: #eff6ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .pay-opt input { display: none; }
+        .pay-opt i { font-size: 18px; }
+        .pay-opt span { font-size: 12px; font-weight: 600; }
+
+        .btn-checkout {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.4);
+            transition: 0.2s;
+        }
+        
+        .btn-checkout:hover { background: #2563eb; transform: translateY(-1px); }
+        .btn-checkout:active { transform: translateY(0); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="pos-header">
+        <div class="user-nav">
+            <a href="/Dashboard/Index" class="text-white text-decoration-none me-3"><i class="bi bi-house"></i></a>
+            <div class="user-avatar text-uppercase">
+                @User.Identity?.Name?.Substring(0,1)
+            </div>
+            <div class="ms-2">
+                <div class="fw-bold fs-6">@User.Identity?.Name</div>
+                <div style="font-size: 11px; opacity: 0.7;">Cashier</div>
+            </div>
+            <i class="bi bi-chevron-down ms-2 fs-6 opacity-50"></i>
+        </div>
+
+        <div class="search-area">
+            <i class="bi bi-search"></i>
+            <input type="text" id="searchInput" placeholder="Search products..." onkeyup="filterProducts()">
+        </div>
+
+        <div class="header-meta">
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                <span>Shift Active</span>
+            </div>
+            <div style="width: 1px; height: 16px; background: rgba(255,255,255,0.2);"></div>
+            <div id="clock">00:00 PM</div>
+        </div>
+    </header>
+
+    <div class="pos-body">
+        
+        <!-- Product Panel -->
+        <div class="product-panel">
+            <!-- Categories -->
+            <div class="category-bar">
+                <div class="cat-pill @(ViewBag.CategoryId == null ? "active" : "")" onclick="filterCategory('')">All Items</div>
+                @foreach (var cat in categories)
+                {
+                    <div class="cat-pill @(ViewBag.CategoryId == cat.CategoryId ? "active" : "")" onclick="filterCategory(@cat.CategoryId)">@cat.CategoryName</div>
+                }
+            </div>
+
+            <!-- Grid -->
+            <div class="products-grid">
+                @{ int idx = 0; }
+                @foreach (var p in Model)
+                {
+                    bool isOos = (p.Inventory?.Quantity ?? 0) <= 0;
+                    <div class="product-card card-bg-@(idx % 7)" onclick="@(isOos ? "" : $"addToCart({p.ProductId})")">
+                        @if(isOos)
+                        {
+                            <div class="oos-overlay"><span class="badge-oos">Out of Stock</span></div>
+                        }
+                        
+                        @if(!string.IsNullOrEmpty(p.ImageUrl))
+                        {
+                            <img src="@p.ImageUrl" class="product-img" alt="@p.ProductName">
+                        }
+                        else
+                        {
+                            <i class="bi bi-box-seam product-img d-flex align-items-center justify-content-center text-white" style="font-size: 3rem; opacity: 0.5;"></i>
+                        }
+                        
+                        <div class="product-title">@p.ProductName</div>
+                        <div class="product-price">₹@p.Price.ToString("N0")</div>
+                    </div>
+                    idx++;
+                }
+                
+                @if(!Model.Any())
+                {
+                    <div class="no-products-wrapper">
+                        <i class="bi bi-search no-products-icon"></i>
+                        <h5>No products found</h5>
+                    </div>
+
+                }
+            </div>
+        </div>
+
+        <!-- Cart Panel -->
+        <aside class="cart-panel">
+            <div class="cart-header flex-column align-items-start">
+                <div class="d-flex justify-content-between w-100 align-items-center mb-2">
+                    <h5 class="mb-0 fw-bold">Cart</h5>
+                    <button class="btn btn-sm btn-light border" onclick="$('#customerModal').modal('show')" title="Add Customer">
+                         <i class="bi bi-person-plus"></i> <span id="headerCustomerName" class="small ms-1 text-muted">Customer</span>
+                    </button>
+                </div>
+                <!-- Customer Debt Info -->
+                <div id="custDebtInfo" class="w-100 p-2 bg-light rounded border border-danger small text-danger" style="display:none;">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold">Pending Debt:</span>
+                        <span id="custDebtAmount" class="fw-bold">₹0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-items">
+                @if(cart.Items.Any())
+                {
+                    foreach(var item in cart.Items)
+                    {
+                        <div class="cart-item">
+                            <div class="item-thumb">
+                                <i class="bi bi-cart3 fs-4"></i>
+                            </div>
+                            <div class="item-details">
+                                <div class="item-name">@item.ProductName</div>
+                                <div class="item-price">₹@item.Price.ToString("N0")</div>
+                            </div>
+                            <div class="qty-controls">
+                                <button class="qty-btn" onclick="updateQty(@item.ProductId, @(item.Quantity - 1))">-</button>
+                                <div class="qty-val">@item.Quantity</div>
+                                <button class="qty-btn" onclick="updateQty(@item.ProductId, @(item.Quantity + 1))">+</button>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="h-100 d-flex flex-column align-items-center justify-content-center text-muted opacity-50">
+                        <i class="bi bi-basket display-5 mb-3"></i>
+                        <p>Cart is empty</p>
+                    </div>
+                }
+            </div>
+
+            <div class="cart-footer">
+                
+                <!-- Promo Code -->
+                <div class="input-group mb-3">
+                    <input type="text" id="promoCodeInput" class="form-control" placeholder="Promo Code" value="@cart.DiscountCode" @(!string.IsNullOrEmpty(cart.DiscountCode) ? "readonly" : "")>
+                    @if(string.IsNullOrEmpty(cart.DiscountCode)) {
+                        <button class="btn btn-outline-primary" type="button" onclick="applyPromo()">Apply</button>
+                    } else {
+                        <button class="btn btn-outline-danger" type="button" onclick="removePromo()">Remove</button>
+                    }
+                </div>
+                
+                <!-- Manual Discount (Admin/Manager) -->
+                @if(User.IsInRole("Admin") || User.IsInRole("Manager"))
+                {
+                    <div class="text-end mb-2">
+                        <a href="#" class="small text-decoration-none" onclick="$('#manualDiscountModal').modal('show')">Add Manual Discount</a>
+                    </div>
+                }
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹@cart.Subtotal.ToString("N2")</span>
+                </div>
+                
+                @if(cart.DiscountAmount > 0)
+                {
+                    <div class="summary-row text-success fw-bold">
+                        <span>Discount @((cart.DiscountType == "Percentage" && cart.DiscountValue > 0) ? $"({cart.DiscountValue:0}%)" : "")</span>
+                        <span>-₹@cart.DiscountAmount.ToString("N2")</span>
+                    </div>
+                }
+
+                <!-- Logic for tax if needed, currently assumes included or calculated -->
+                <div class="summary-row">
+                    <span>Tax (18%)</span>
+                    <span>₹@cart.Tax.ToString("N2")</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>₹@cart.Total.ToString("N2")</span>
+                </div>
+
+                <!-- Partial Payment Input -->
+                <div class="mb-3">
+                    <label class="form-label small text-muted">Amount to Pay</label>
+                    <div class="input-group">
+                        <span class="input-group-text">₹</span>
+                        @{
+                            bool canPartialPay = User.IsInRole("Admin") || User.IsInRole("Manager");
+                        }
+                        <input type="number" id="paidAmount" class="form-control" value="@cart.Total" oninput="calculateBalance(@cart.Total)" @(canPartialPay ? "" : "readonly")>
+                    </div>
+                    <div id="balanceDisplay" class="text-danger small mt-1 fw-bold" style="display:none;">
+                        Balance: ₹<span>0.00</span>
+                    </div>
+                </div>
+
+                <div class="payment-methods">
+                    <label class="pay-opt active" onclick="selectPayment(this, @(canPartialPay ? "true" : "false"))">
+                        <i class="bi bi-cash-stack"></i>
+                        <span>Cash</span>
+                        <input type="radio" name="paymentMethod" value="Cash" checked>
+                    </label>
+                    <label class="pay-opt" onclick="selectPayment(this, @(canPartialPay ? "true" : "false"))">
+                        <i class="bi bi-qr-code"></i>
+                        <span>UPI</span>
+                        <input type="radio" name="paymentMethod" value="UPI">
+                    </label>
+                    <label class="pay-opt" onclick="selectPayment(this, @(canPartialPay ? "true" : "false"))">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Card</span>
+                        <input type="radio" name="paymentMethod" value="Card">
+                    </label>
+                    <label class="pay-opt" onclick="selectPayment(this, @(canPartialPay ? "true" : "false"))">
+                        <i class="bi bi-wallet2"></i>
+                        <span>BNPL</span>
+                        <input type="radio" name="paymentMethod" value="BNPL">
+                    </label>
+                </div>
+
+                <div id="creditWarning" class="alert alert-warning small py-1 mb-3" style="display:none;">
+                    <i class="bi bi-info-circle"></i> Remaining <strong>₹<span id="creditAmount">0</span></strong> will be added to customer debt.
+                </div>
+
+                <button class="btn-checkout" onclick="processCheckout()">Checkout</button>
+                @if(cart.Items.Any())
+                {
+                    <div class="text-center mt-3">
+                        <a href="#" class="text-danger small text-decoration-none" onclick="clearCart()">Clear Cart</a>
+                    </div>
+                }
+            </div>
+            <!-- Anti-Forgery Token -->
+            @Html.AntiForgeryToken()
+            </aside>
+        </div>
+
+    </div>
+
+    <!-- Customer Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Find Customer</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="input-group mb-3">
+                <span class="input-group-text bg-white">+91</span>
+                <input type="number" id="custMobile" class="form-control" placeholder="Mobile Number">
+                <button class="btn btn-primary" onclick="findCustomer()">Find</button>
+            </div>
+            
+            <div id="newCustForm" class="d-none">
+                <div class="alert alert-warning small">Customer not found. Create new?</div>
+                <input type="text" id="newCustName" class="form-control mb-2" placeholder="Customer Name">
+                <button class="btn btn-success w-100" onclick="createCustomer()">Create & Select</button>
+            </div>
+
+            <div id="custResult" class="d-none alert alert-success d-flex align-items-center justify-content-between">
+                <div>
+                    <strong id="resName">Name</strong><br>
+                    <small id="resPhone">Phone</small>
+                </div>
+                <!-- Function called from script -->
+                <button class="btn btn-sm btn-outline-success" onclick="selectCustomer()">Select</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPI Modal Removed in favor of Razorpay -->
+
+    <!-- Print Bill Modal -->
+    <div class="modal fade" id="printModal" tabindex="-1" data-bs-backdrop="static">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-body text-center py-5">
+             <div class="mb-3 text-success">
+                 <i class="bi bi-check-circle-fill" style="font-size: 4rem;"></i>
+             </div>
+             <h3>Payment Successful!</h3>
+             <p class="text-muted">Bill #<span id="successBillNum"></span> generated.</p>
+             
+             <div class="d-flex justify-content-center gap-3 mt-4">
+                 <button class="btn btn-outline-secondary px-4" onclick="location.reload()">New Sale</button>
+                 <a href="#" id="printBtnLink" target="_blank" class="btn btn-primary px-4" onclick="setTimeout(()=>location.reload(), 1000)">
+                     <i class="bi bi-printer me-2"></i> Print Bill
+                 </a>
+             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Discount Modal -->
+    <div class="modal fade" id="manualDiscountModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Manual Discount</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label">Discount Type</label>
+                <select id="mdType" class="form-control">
+                    <option value="Percentage">Percentage (%)</option>
+                    <option value="Fixed">Fixed Amount (₹)</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Value</label>
+                <input type="number" id="mdValue" class="form-control" step="0.01">
+            </div>
+            <button class="btn btn-primary w-100" onclick="applyManualDiscount()">Apply Discount</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // State
+        let selectedCustomerId = null;
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Payment Selection
+        function selectPayment(el, canPartialPay) {
+            $('.pay-opt').removeClass('active');
+            $(el).addClass('active');
+            $(el).find('input').prop('checked', true);
+            
+            const method = $(el).find('input').val();
+            
+            // If BNPL, logic might differ, but generally we want to allow partial
+            if(method === 'BNPL') {
+                // BNPL usually implies 0 upfront or partial
+                // If user can partial pay, allow edit. Else, if strict BNPL means 0, we can set 0.
+                // However, requirement says Cashiers cannot do partial payment. 
+                // Does this mean BNPL is also restricted or just "Cash with partial"?
+                // Assuming BNPL is allowed but Cashier creates a debt for FULL amount if they can't edit.
+                // Or maybe BNPL *requires* partial capability?
+                // Let's assume for BNPL, even Cashiers might need to set it to 0?
+                // Re-reading usage: "partial payment is enable to admin and manager".
+                // If Cashier selects BNPL, it should probably be Full Credit (Paid = 0).
+                
+                if (canPartialPay) {
+                    $('#paidAmount').val(0).prop('readonly', false);
+                } else {
+                     // Cashier: BNPL means 0 paid now (Full Credit)
+                     $('#paidAmount').val(0).prop('readonly', true);
+                }
+            } else {
+                // Cash/UPI/Card
+                $('#paidAmount').val(@cart.Total);
+                if (canPartialPay) {
+                    $('#paidAmount').prop('readonly', false);
+                } else {
+                    $('#paidAmount').prop('readonly', true);
+                }
+            }
+            calculateBalance(@cart.Total);
+        }
+
+        // Client-Side Search
+        function filterProducts() {
+            let term = $('#searchInput').val().toLowerCase();
+            let visibleCount = 0;
+
+            $('.product-card').each(function() {
+                let title = $(this).find('.product-title').text().toLowerCase();
+                if(title.includes(term)) {
+                    $(this).show();
+                    visibleCount++;
+                } else {
+                    $(this).hide();
+                }
+            });
+
+            // Show/Hide "No products found"
+            if(visibleCount === 0) {
+                if($('#no-products-msg').length === 0) {
+                     $('.products-grid').append(`
+                        <div id="no-products-msg" class="col-12 text-center py-5 text-muted">
+                            <i class="bi bi-search display-4 mb-3 d-block opacity-25"></i>
+                            <h5>No products found</h5>
+                        </div>
+                     `);
+                } else {
+                    $('#no-products-msg').show();
+                }
+            } else {
+                $('#no-products-msg').hide();
+            }
+        }
+
+        function filterCategory(id) {
+            window.location.href = '/Billing/Index?categoryId=' + id;
+        }
+
+        // Cart
+        function addToCart(pid) {
+            $.ajax({
+                url: '/Billing/AddToCart',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ productId: pid, quantity: 1 }),
+                success: function(d) { if(d.success) location.reload(); }
+            });
+        }
+
+        function updateQty(pid, qty) {
+            if(qty < 1) { removeFromCart(pid); return; }
+            $.ajax({
+                url: '/Billing/UpdateQuantity',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ productId: pid, quantity: qty }),
+                success: function(d) { if(d.success) location.reload(); }
+            });
+        }
+
+        function removeFromCart(pid) {
+            $.ajax({
+                url: '/Billing/RemoveFromCart',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(pid),
+                success: function(d) { if(d.success) location.reload(); }
+            });
+        }
+        
+        function clearCart() {
+             $.post('/Billing/ClearCart', function() { location.reload(); });
+        }
+
+
+        
+        // Promo Code Logic
+        function applyPromo() {
+            let code = $('#promoCodeInput').val();
+            if(!code) return;
+            
+            $.ajax({
+                url: '/Billing/ApplyPromoCode',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(code),
+                success: function(d) { 
+                    if(d.success) {
+                        location.reload(); 
+                    } else {
+                        alert(d.message);
+                    }
+                }
+            });
+        }
+
+        function removePromo() {
+            $.post('/Billing/RemovePromoCode', function(d) {
+                if(d.success) location.reload();
+            });
+        }
+
+        function applyManualDiscount() {
+            let type = $('#mdType').val();
+            let val = parseFloat($('#mdValue').val());
+            if(isNaN(val) || val < 0) { alert('Invalid value'); return; }
+
+            $.ajax({
+                url: '/Billing/ApplyManualDiscount',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ value: val, isPercentage: (type === 'Percentage') }),
+                success: function(d) {
+                    if(d.success) {
+                        location.reload();
+                    } else {
+                        alert(d.message);
+                    }
+                }
+            });
+        }
+
+        function findCustomer() {
+            let mobile = $('#custMobile').val();
+            if(!mobile) { alert('Please enter mobile number'); return; }
+
+            // Reset UI
+            $('#newCustForm').addClass('d-none');
+            $('#custResult').addClass('d-none');
+
+            $.get('/Billing/GetCustomer?mobile=' + mobile, function(d) {
+                if(d.success) {
+                    // Found
+                    $('#custResult').removeClass('d-none');
+                    $('#resName').text(d.customer.name);
+                    $('#resPhone').text(d.customer.phone);
+                    
+                    // Update global selected ID
+                    selectedCustomerId = d.customer.customerId;
+                    
+                    // Update select button onclick to pass this customer's details
+                    $('#custResult button').attr('onclick', `selectCustomer('${d.customer.name}', ${d.customer.customerId})`);
+                } else {
+                    // Not found
+                    $('#newCustForm').removeClass('d-none');
+                }
+            });
+        }
+
+        function createCustomer() {
+            let p = $('#custMobile').val();
+            let n = $('#newCustName').val();
+            if(!p || !n) return;
+
+             $.ajax({
+                url: '/Billing/CreateCustomer',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ Phone: p, Name: n }),
+                success: function(d) {
+                    if(d.success) {
+                        selectedCustomerId = d.customer.customerId;
+                         selectCustomer(d.customer.name);
+                    } else {
+                        alert(d.message);
+                    }
+                }
+            });
+        }
+
+
+        function selectCustomer(name, cid) {
+             if(!name) name = $('#resName').text();
+             if(!cid) cid = selectedCustomerId; // fallback
+             
+             $('#headerCustomerName').text(name);
+             $('#headerCustomerName').addClass('text-success').removeClass('text-muted');
+             $('#customerModal').modal('hide');
+             
+             // Fetch debt info
+             if(cid) {
+                 $.get('/Billing/GetCustomerHistory?customerId=' + cid, function(d) {
+                     if(d && d.totalDebt !== undefined) {
+                         $('#custDebtInfo').show();
+                         $('#custDebtAmount').text('$' + d.totalDebt.toFixed(2));
+                     }
+                 });
+             }
+        }
+
+        // Checkout logic
+        function processCheckout() {
+            const method = $('input[name="paymentMethod"]:checked').val();
+            
+            // Require Customer for ALL payment methods
+            if(!selectedCustomerId) {
+                alert("Please select a customer for payment.");
+                $('#customerModal').modal('show');
+                return;
+            }
+
+            if(method === 'UPI' || method === 'Card') {
+                const total = @cart.Total;
+                const razorpayKey = '@ViewBag.RazorpayKeyId';
+
+                if(!razorpayKey) {
+                    alert("Razorpay Key not configured. Please contact admin.");
+                    return;
+                }
+
+                var options = {
+                    "key": razorpayKey,
+                    "amount": Math.round(total * 100), // Amount in paise
+                    "currency": "INR",
+                    "name": "@ViewBag.StoreName",
+                    "description": "Bill Payment",
+                    // "image": "https://example.com/your_logo",
+                    "handler": function (response){
+                        // Payment Success
+                        confirmPayment(method, response.razorpay_payment_id, response.razorpay_order_id, response.razorpay_signature);
+                    },
+                    "prefill": {
+                        "name": $('#resName').text() || "Customer",
+                        "contact": $('#resPhone').text() || ""
+                    },
+                    "theme": {
+                        "color": "#3399cc"
+                    }
+                };
+                var rzp1 = new Razorpay(options);
+                rzp1.on('payment.failed', function (response){
+                        alert("Payment Failed: " + response.error.description);
+                });
+                rzp1.open();
+                return;
+            }
+            
+            // For Cash and BNPL, process immediately
+            confirmPayment(method);
+        }
+        
+        // Calculate Balance
+        function calculateBalance(total) {
+            let paid = parseFloat($('#paidAmount').val()) || 0;
+            let balance = total - paid;
+            
+            if(balance > 0) {
+                $('#balanceDisplay').show().find('span').text(balance.toFixed(2));
+                $('#creditWarning').show().find('#creditAmount').text(balance.toFixed(2));
+            } else {
+                $('#balanceDisplay').hide();
+                $('#creditWarning').hide();
+            }
+        }
+
+        // Finalize transaction
+        function confirmPayment(method, rzpPaymentId, rzpOrderId, rzpSignature) {
+             const token = $('input[name="__RequestVerificationToken"]').val();
+             const paidAmount = $('#paidAmount').val();
+             
+             let data = {
+                 paymentMethod: method,
+                 customerId: selectedCustomerId,
+                 paidAmount: paidAmount,
+                 razorpayPaymentId: rzpPaymentId,
+                 razorpayOrderId: rzpOrderId,
+                 razorpaySignature: rzpSignature,
+                 __RequestVerificationToken: token
+             };
+
+
+             $.ajax({
+                 url: '/Billing/ProcessCheckout',
+                 type: 'POST',
+                 data: data,
+                 success: function(d) {
+                    if(d.success) {
+                        // Show Print Modal
+                        $('#successBillNum').text(d.billNumber);
+                        // Using PrintInvoice view
+                        $('#printBtnLink').attr('href', '/Billing/PrintInvoice/' + d.billId); 
+                        $('#printModal').modal('show');
+                    } else {
+                        alert('Error: ' + d.message);
+                    }
+                 },
+                 error: function() {
+                     alert('An error occurred during checkout.');
+                 }
+            });
+        }
+
+    </script>
+</body>
+</html>

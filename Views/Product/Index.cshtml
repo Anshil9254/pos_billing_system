@@ -1,0 +1,239 @@
+@model List<pos_billing_system.Models.Product>
+@{
+    ViewData["Title"] = "Products Management";
+}
+
+<div class="container-fluid py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Dashboard" asp-action="Index">Products</a></li>
+            <li class="breadcrumb-item active">Products Management</li>
+        </ol>
+    </nav>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Low Stock Alert Banner -->
+    @if (ViewBag.LowStockCount > 0)
+    {
+        var lowStockProduct = Model.FirstOrDefault(p => p.Inventory != null && p.Inventory.IsLowStock);
+        if (lowStockProduct != null)
+        {
+            <div class="alert alert-warning d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Low Stock alert</strong> - @lowStockProduct.ProductName is low on stock and needs restocking.
+                </div>
+                <a asp-controller="Inventory" asp-action="Restock" asp-route-id="@lowStockProduct.ProductId" class="btn btn-primary">
+                    Restock
+                </a>
+            </div>
+        }
+    }
+
+    <h2 class="fw-bold mb-4">Products Management</h2>
+
+    
+    <!-- Filter Tabs and Add Button -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <ul class="nav nav-pills filter-tabs">
+            <li class="nav-item">
+                <a class="nav-link @(ViewBag.Status == null ? "active" : "")" 
+                   asp-action="Index">All (@ViewBag.TotalProducts)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewBag.Status == "instock" ? "active" : "")" 
+                   asp-action="Index" asp-route-status="instock">In Stock</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewBag.Status == "lowstock" ? "active" : "")" 
+                   asp-action="Index" asp-route-status="lowstock">Low Stock</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link @(ViewBag.Status == "outofstock" ? "active" : "")" 
+                   asp-action="Index" asp-route-status="outofstock">Out of Stock</a>
+            </li>
+        </ul>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus me-1"></i> Add Product
+        </a>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="card mb-4">
+        <div class="card-body py-3">
+            <form asp-action="Index" method="get" class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" name="search" class="form-control" placeholder="Search products..." 
+                               value="@ViewBag.Search">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select name="categoryId" class="form-select" asp-items="ViewBag.Categories">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="col-md-3">
+                        <select name="storeId" class="form-select" asp-items="ViewBag.Stores">
+                            <option value="">All Stores</option>
+                        </select>
+                    </div>
+                }
+                <div class="col-md-3">
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="active" selected="@(ViewBag.Status == "active")">Active</option>
+                        <option value="inactive" selected="@(ViewBag.Status == "inactive")">Inactive</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 40px;">
+                                    <input type="checkbox" class="form-check-input">
+                                </th>
+                                <th>Product <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                <th>SKU <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                <th>Category <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <th>Store <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                }
+                                <th>Stock <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                <th>Price <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                <th>Status <i class="bi bi-arrow-down-up ms-1 text-muted small"></i></th>
+                                <th style="width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model)
+                            {
+                                var stockStatus = product.Inventory?.StockStatus ?? "No Inventory";
+                                var stockQuantity = product.Inventory?.Quantity ?? 0;
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="form-check-input">
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="product-thumb me-3">
+                                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                                {
+                                                    <img src="@product.ImageUrl" alt="@product.ProductName" 
+                                                         class="rounded" style="width: 40px; height: 40px; object-fit: cover;">
+                                                }
+                                                else
+                                                {
+                                                    <div class="product-placeholder rounded">
+                                                        <i class="bi bi-image text-muted"></i>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <a asp-action="Edit" asp-route-id="@product.ProductId" class="text-primary text-decoration-none fw-medium">
+                                                @product.ProductName
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td><code>@product.SKU</code></td>
+                                    <td>@product.Category?.CategoryName</td>
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <td>@(product.Store?.StoreName ?? "Global")</td>
+                                    }
+                                    <td>
+                                        <span class="badge @(stockStatus == "In Stock" ? "bg-success-light text-success" : 
+                                                           stockStatus == "Low Stock" ? "bg-warning-light text-warning" : 
+                                                           "bg-danger-light text-danger")">
+                                            x @stockQuantity
+                                        </span>
+                                    </td>
+                                    <td>₹@product.Price.ToString("N2")</td>
+                                    <td>
+                                        <span class="badge @(product.IsActive ? "bg-success" : "bg-secondary")">
+                                            @(product.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a asp-action="Edit" asp-route-id="@product.ProductId" 
+                                               class="btn btn-sm btn-outline-primary" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a asp-controller="Inventory" asp-action="Restock" asp-route-id="@product.ProductId" 
+                                               class="btn btn-sm btn-outline-warning" title="Restock">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                            </a>
+                                            <form asp-action="Delete" asp-route-id="@product.ProductId" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-end p-3">
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item disabled"><a class="page-link" href="#">&lt;</a></li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">of 1</a></li>
+                            <li class="page-item disabled"><a class="page-link" href="#">&gt;</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <img src="/images/empty-products.svg" alt="No products" style="max-width: 200px;" onerror="this.style.display='none'">
+                        <i class="bi bi-clipboard-x display-1 text-muted"></i>
+                    </div>
+                    <h4 class="text-muted">No products found</h4>
+                    <p class="text-muted">Start by adding your first product</p>
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="bi bi-plus me-1"></i> Add Product
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

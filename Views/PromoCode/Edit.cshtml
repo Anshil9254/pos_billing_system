@@ -1,0 +1,207 @@
+@model pos_billing_system.Models.PromoCode
+
+@{
+    ViewData["Title"] = "Create Promo Code";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Edit Promo Code</h1>
+        <a asp-action="Index" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+            <i class="fas fa-arrow-left fa-sm text-white-50"></i> Back to List
+        </a>
+    </div>
+
+    <form asp-action="Edit">
+        <input type="hidden" asp-for="PromoId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-xl-8 col-lg-7">
+                <!-- General Settings Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-ticket-alt mr-2"></i>General Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label asp-for="Code" class="control-label font-weight-bold">Promo Code</label>
+                            <input asp-for="Code" class="form-control" placeholder="e.g., SUMMER10" style="text-transform:uppercase" />
+                            <span asp-validation-for="Code" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label asp-for="DiscountType" class="control-label font-weight-bold">Discount Type</label>
+                                <select asp-for="DiscountType" class="form-control custom-select">
+                                    <option value="Percentage">Percentage (%)</option>
+                                    <option value="Fixed">Fixed Amount</option>
+                                </select>
+                                <span asp-validation-for="DiscountType" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label asp-for="Value" class="control-label font-weight-bold">Value</label>
+                                <input asp-for="Value" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                <span asp-validation-for="Value" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scope & Target Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bullseye mr-2"></i>Scope & Targets</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label asp-for="Scope" class="control-label font-weight-bold">Application Scope</label>
+                            <select asp-for="Scope" class="form-control custom-select" id="scopeSelect">
+                                <option value="Global">Global (Entire Bill)</option>
+                                <option value="Category">Specific Category</option>
+                                <option value="Product">Specific Product</option>
+                            </select>
+                            <span asp-validation-for="Scope" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group d-none" id="categorySelectGroup">
+                             <label class="control-label font-weight-bold">Select Category</label>
+                             <select name="TargetId" class="form-control custom-select" id="categorySelect" disabled>
+                                 <option value="">-- Select Category --</option>
+                                 @if (ViewBag.Categories != null)
+                                 {
+                                     foreach (var item in ViewBag.Categories)
+                                     {
+                                         <option value="@item.CategoryId">@item.CategoryName</option>
+                                     }
+                                 }
+                             </select>
+                        </div>
+
+                        <div class="form-group d-none" id="productSelectGroup">
+                             <label class="control-label font-weight-bold">Select Product</label>
+                             <select name="TargetId" class="form-control custom-select" id="productSelect" disabled>
+                                 <option value="">-- Select Product --</option>
+                                 @if (ViewBag.Products != null)
+                                 {
+                                     foreach (var item in ViewBag.Products)
+                                     {
+                                         <option value="@item.ProductId">@item.ProductName (@item.SKU)</option>
+                                     }
+                                 }
+                             </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Usage Restrictions Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-shield-alt mr-2"></i>Usage Restrictions (Optional)</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label asp-for="UsageLimit" class="control-label font-weight-bold">Usage Limit</label>
+                                <input asp-for="UsageLimit" class="form-control" type="number" placeholder="No limit" />
+                                <span asp-validation-for="UsageLimit" class="text-danger small"></span>
+                                <small class="form-text text-muted">Max times code can be used.</small>
+                            </div>
+                             <div class="form-group col-md-4">
+                                <label asp-for="MinOrderAmount" class="control-label font-weight-bold">Min Order Amount</label>
+                                <input asp-for="MinOrderAmount" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                <span asp-validation-for="MinOrderAmount" class="text-danger small"></span>
+                            </div>
+                            <div class="form-group col-md-4">
+                                 <label asp-for="MaxDiscountAmount" class="control-label font-weight-bold">Max Discount</label>
+                                <input asp-for="MaxDiscountAmount" class="form-control" type="number" step="0.01" placeholder="0.00" />
+                                <span asp-validation-for="MaxDiscountAmount" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-xl-4 col-lg-5">
+                <!-- Validity Period Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-calendar-alt mr-2"></i>Validity Period</h6>
+                    </div>
+                    <div class="card-body">
+                         <div class="form-group">
+                            <label asp-for="StartDate" class="control-label font-weight-bold">Start Date</label>
+                            <input asp-for="StartDate" class="form-control" type="datetime-local" />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="form-group">
+                            <label asp-for="EndDate" class="control-label font-weight-bold">End Date</label>
+                            <input asp-for="EndDate" class="form-control" type="datetime-local" />
+                            <span asp-validation-for="EndDate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status & Submit Card -->
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-check-circle mr-2"></i>Status & Action</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <div class="custom-control custom-switch border p-3 rounded">
+                                <input type="checkbox" class="custom-control-input" id="isActiveSwitch" asp-for="IsActive" />
+                                <label class="custom-control-label font-weight-bold" for="isActiveSwitch" style="cursor: pointer;" id="isActiveLabel">Active Promo Code</label>
+                            </div>
+                        </div>
+                        <hr />
+                        <button type="submit" class="btn btn-primary btn-block btn-lg shadow-sm">
+                            <i class="fas fa-save fa-sm text-white-50 mr-2"></i> Update Promo Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            function toggleTargetSelects() {
+                var scope = $('#scopeSelect').val();
+                $('#categorySelectGroup').addClass('d-none');
+                $('#productSelectGroup').addClass('d-none');
+                $('#categorySelect').prop('disabled', true);
+                $('#productSelect').prop('disabled', true);
+
+                if (scope === 'Category') {
+                    $('#categorySelectGroup').removeClass('d-none');
+                    $('#categorySelect').prop('disabled', false);
+                    // Use a hidden input to sync the name TargetId if needed, but select name=TargetId works if only one is enabled
+                } else if (scope === 'Product') {
+                    $('#productSelectGroup').removeClass('d-none');
+                    $('#productSelect').prop('disabled', false);
+                }
+            }
+
+            $('#scopeSelect').change(toggleTargetSelects);
+            toggleTargetSelects(); // Initial state
+            
+            // Toggle active status UI color
+            function updateStatusColor() {
+                if ($('#isActiveSwitch').is(':checked')) {
+                    $('#isActiveLabel').addClass('text-success').removeClass('text-muted');
+                } else {
+                    $('#isActiveLabel').addClass('text-muted').removeClass('text-success');
+                }
+            }
+            $('#isActiveSwitch').change(updateStatusColor);
+            updateStatusColor();
+        });
+    </script>
+}

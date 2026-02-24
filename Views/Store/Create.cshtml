@@ -1,0 +1,99 @@
+@model pos_billing_system.Models.ViewModels.StoreViewModel
+
+@{
+    ViewData["Title"] = "Create Store";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-panel p-4">
+            <h2 class="mb-4">@ViewData["Title"]</h2>
+            
+            <form asp-action="Create">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <h5 class="mb-3 text-primary">Store Details</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="StoreName" class="form-label">Store Name</label>
+                        <input asp-for="StoreName" class="form-control" />
+                        <span asp-validation-for="StoreName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ContactNumber" class="form-label">Contact Number</label>
+                        <input asp-for="ContactNumber" class="form-control" />
+                        <span asp-validation-for="ContactNumber" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Address" class="form-label">Address</label>
+                    <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                     <div class="col-md-6 mb-3">
+                        <label asp-for="RazorpayKeyId" class="form-label">Razorpay Key ID</label>
+                        <input asp-for="RazorpayKeyId" class="form-control" />
+                        <span asp-validation-for="RazorpayKeyId" class="text-danger"></span>
+                    </div>
+                     <div class="col-md-6 mb-3">
+                        <label asp-for="RazorpayKeySecret" class="form-label">Razorpay Key Secret</label>
+                        <input asp-for="RazorpayKeySecret" class="form-control" type="password" />
+                        <span asp-validation-for="RazorpayKeySecret" class="text-danger"></span>
+                    </div>
+                     <div class="col-md-6 mb-3">
+                        <label asp-for="GstNumber" class="form-label">GST Number</label>
+                        <input asp-for="GstNumber" class="form-control" />
+                        <span asp-validation-for="GstNumber" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                        <div class="form-check form-switch mb-2">
+                             <input class="form-check-input" type="checkbox" asp-for="IsActive">
+                             <label class="form-check-label" asp-for="IsActive">Store Active</label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <h5 class="mb-3 text-primary">Manager Details</h5>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i> This will create a new Manager account for this store.
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ManagerName" class="form-label">Full Name</label>
+                    <input asp-for="ManagerName" class="form-control" />
+                    <span asp-validation-for="ManagerName" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ManagerEmail" class="form-label">Email (Username)</label>
+                        <input asp-for="ManagerEmail" class="form-control" />
+                        <span asp-validation-for="ManagerEmail" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ManagerPassword" class="form-label">Password</label>
+                        <input asp-for="ManagerPassword" class="form-control" />
+                        <span asp-validation-for="ManagerPassword" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Create Store & Manager</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

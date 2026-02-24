@@ -1,0 +1,115 @@
+@model pos_billing_system.Models.User
+
+@{
+    ViewData["Title"] = "Add Staff Member";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card glass-card">
+            <div class="card-header border-0">
+                <h4 class="mb-0">Add Staff Member</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label">Full Name</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Enter full name" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email Address</label>
+                        <input asp-for="Email" class="form-control" type="email" placeholder="Login email" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+            
+                    <div id="razorpayFields">
+                        <div class="mb-3">
+                            <label asp-for="RazorpayKeyId" class="control-label">Razorpay Key ID</label>
+                            <input asp-for="RazorpayKeyId" class="form-control" placeholder="rzp_test_..." />
+                            <span asp-validation-for="RazorpayKeyId" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="RazorpayKeySecret" class="control-label">Razorpay Key Secret</label>
+                            <input asp-for="RazorpayKeySecret" class="form-control" type="password" placeholder="Key Secret" />
+                            <span asp-validation-for="RazorpayKeySecret" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="RoleId" class="form-label">Role</label>
+                        <select asp-for="RoleId" class="form-select" asp-items="ViewBag.RoleId" id="roleSelect"></select>
+                    </div>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="mb-3">
+                            <label asp-for="StoreId" class="form-label">Assign to Existing Store</label>
+                            <select asp-for="StoreId" class="form-select" asp-items="ViewBag.StoreId">
+                                <option value="">-- Select a Store --</option>
+                            </select>
+                            <div class="form-text text-light-50">Or, create a new store below:</div>
+                        </div>
+
+                        <div id="newStoreFields">
+                            <div class="mb-3">
+                                <label class="form-label">Store Name (Create New)</label>
+                                <input name="newStoreName" class="form-control" placeholder="Enter new store name" />
+                                <div class="form-text text-light-50">Leave empty to use the selected 'Existing Store' above.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">GST Number (For New Store)</label>
+                                <input name="newStoreGst" class="form-control" placeholder="Enter GST Number" />
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch custom-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="IsActive" checked>
+                            <label class="form-check-label ms-2" asp-for="IsActive">Accout Active</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PasswordHash" class="form-label">Password</label>
+                        <input asp-for="PasswordHash" type="text" class="form-control" placeholder="Enter password" required autocomplete="new-password" />
+                        <span asp-validation-for="PasswordHash" class="text-danger"></span>
+                        <div class="form-text text-light-50">Stored as plain text per requirements.</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Add Staff Member</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function () {
+            function toggleCashierFields() {
+                var selectedRoleText = $("#roleSelect option:selected").text();
+                // If the selected role is Cashier, hide Razorpay and New Store fields
+                if (selectedRoleText === "Cashier") {
+                    $("#razorpayFields").slideUp();
+                    $("#newStoreFields").slideUp();
+                } else {
+                    $("#razorpayFields").slideDown();
+                    $("#newStoreFields").slideDown();
+                }
+            }
+
+            $("#roleSelect").change(toggleCashierFields);
+            toggleCashierFields(); // Initialize on load
+        });
+    </script>
+}

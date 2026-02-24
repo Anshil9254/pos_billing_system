@@ -1,0 +1,219 @@
+﻿@model pos_billing_system.Models.ViewModels.ProductViewModel
+@{
+    ViewData["Title"] = "Add New Product";
+}
+<style>
+    .image-preview {
+        width: 100%;
+        height: 180px; /* adjust if you want bigger */
+        border: 2px dashed #dee2e6;
+        border-radius: 12px;
+        background-color: #f8f9fa;
+        display: flex;
+        align-items: center; /* vertical center */
+        justify-content: center; /* horizontal center */
+
+        overflow: hidden;
+        position: relative;
+    }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+</style>
+<div class="container-fluid py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Products</a></li>
+            <li class="breadcrumb-item active">Add New Product</li>
+        </ol>
+    </nav>
+
+    <h2 class="fw-bold mb-4">Add New Product</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div class="row g-4">
+            <!-- Product Details Card -->
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Product Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <!-- Image Upload -->
+                            <div class="col-md-4">
+                                <div class="image-upload-container">
+                                    <div class="image-preview" id="imagePreview">
+                                        <i class="bi bi-camera display-4 text-muted"></i>
+                                    </div>
+                                    <label for="imageFile" class="btn btn-primary btn-sm mt-2 w-100">
+                                        <i class="bi bi-plus me-1"></i> Upload Image
+                                    </label>
+                                    <input type="file" asp-for="ImageFile" id="imageFile" class="d-none" accept="image/*">
+                                    <small class="text-muted d-block mt-1">Accepted formats: JPG, PNG, GIF</small>
+                                </div>
+                            </div>
+
+                            <!-- Form Fields -->
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label asp-for="ProductName" class="form-label">Product Name <span class="text-danger">*</span></label>
+                                    <input asp-for="ProductName" class="form-control" placeholder="Enter product name">
+                                    <span asp-validation-for="ProductName" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="SKU" class="form-label">SKU (Stock Keeping Unit) <span class="text-danger">*</span></label>
+                                    <input asp-for="SKU" class="form-control" placeholder="e.g., MOUSE-001">
+                                    <span asp-validation-for="SKU" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="CategoryId" class="form-label">Category <span class="text-danger">*</span></label>
+                                        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.Categories" id="categorySelect">
+                                            <option value="">Select Category</option>
+                                        </select>
+                                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="Price" class="form-label">Price <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input asp-for="Price" class="form-control" placeholder="0.00" step="0.01">
+                                        </div>
+                                        <span asp-validation-for="Price" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label asp-for="Description" class="form-label">Product Description <span class="text-danger">*</span></label>
+                            <textarea asp-for="Description" class="form-control" rows="4" placeholder="Add to-date note list."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Management Card -->
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Manage Stock</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check mb-4">
+                            <input asp-for="ManageStock" class="form-check-input" type="checkbox" id="manageStock" checked>
+                            <label class="form-check-label" for="manageStock">
+                                Manage Stock
+                            </label>
+                        </div>
+
+                        <div id="stockFields">
+                            <div class="mb-3">
+                                <label asp-for="StockQuantity" class="form-label">Stock Quantity</label>
+                                <div class="input-group">
+                                    <input asp-for="StockQuantity" class="form-control" value="0">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="decrementStock()">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="incrementStock()">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="LowStockAlert" class="form-label">Low Stock Alert</label>
+                                <div class="input-group">
+                                    <input asp-for="LowStockAlert" class="form-control" value="5">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="decrementLowStock()">
+                                        <i class="bi bi-dash"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="incrementLowStock()">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="IsActive" class="form-label">Status</label>
+                            <select asp-for="IsActive" class="form-select">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Product</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Image preview
+        document.getElementById('imageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Preview" class="img-fluid rounded">`;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Stock quantity controls
+        function incrementStock() {
+            const input = document.getElementById('StockQuantity');
+            input.value = parseInt(input.value || 0) + 1;
+        }
+
+        function decrementStock() {
+            const input = document.getElementById('StockQuantity');
+            const value = parseInt(input.value || 0);
+            if (value > 0) input.value = value - 1;
+        }
+
+        function incrementLowStock() {
+            const input = document.getElementById('LowStockAlert');
+            input.value = parseInt(input.value || 0) + 1;
+        }
+
+        function decrementLowStock() {
+            const input = document.getElementById('LowStockAlert');
+            const value = parseInt(input.value || 0);
+            if (value > 0) input.value = value - 1;
+        }
+
+        // Toggle stock fields
+        document.getElementById('manageStock').addEventListener('change', function() {
+            document.getElementById('stockFields').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Auto-generate SKU when category changes
+        document.getElementById('categorySelect').addEventListener('change', async function() {
+            if (this.value) {
+                const response = await fetch(`/Product/GenerateSKU?categoryId=${this.value}`);
+                const data = await response.json();
+                if (data.sku && !document.getElementById('SKU').value) {
+                    document.getElementById('SKU').value = data.sku;
+                }
+            }
+        });
+    </script>
+}

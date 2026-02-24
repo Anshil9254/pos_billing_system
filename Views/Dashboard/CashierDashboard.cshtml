@@ -1,0 +1,107 @@
+@model pos_billing_system.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Cashier Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="text-gold mb-1">Cashier Panel</h2>
+            <p class="text-muted mb-0">Welcome back, @User.Identity?.Name</p>
+        </div>
+        <div class="actions">
+            <a asp-controller="Billing" asp-action="Index" class="btn btn-lg btn-primary px-4 shadow-sm">
+                <i class="bi bi-cart-check me-2"></i> Start Billing
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-6 col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Today's Sales</p>
+                            <h3 class="mb-0">₹@Model.TodaySales.ToString("N2")</h3>
+                        </div>
+                        <div class="icon-box bg-success bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-currency-rupee text-success fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6 col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Today's Transactions</p>
+                            <h3 class="mb-0">@Model.TodayTransactions</h3>
+                        </div>
+                        <div class="icon-box bg-info bg-opacity-10 p-3 rounded-circle">
+                            <i class="bi bi-receipt text-info fs-3"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="row g-4">
+        <div class="col-lg-12">
+            <div class="card glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center border-0 pb-0">
+                    <h5 class="mb-0">Recent Sales</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Bill #</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.RecentSales.Any())
+                                {
+                                    foreach (var sale in Model.RecentSales.Take(10))
+                                    {
+                                        <tr>
+                                            <td><span class="text-gold fw-bold">#@sale.BillNumber</span></td>
+                                            <td class="fw-bold">₹@sale.Total.ToString("N2")</td>
+                                            <td>
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25">
+                                                    @sale.PaymentMethod
+                                                </span>
+                                            </td>
+                                            <td class="text-muted">@sale.CreatedAt.ToString("hh:mm tt")</td>
+                                            <td><span class="badge bg-success bg-opacity-10 text-success">Completed</span></td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5 text-muted">
+                                            <i class="bi bi-cart3 fs-1 mb-3 d-block opacity-50"></i>
+                                            No sales recorded today yet.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,1 @@
+ALTER TABLE stores ADD COLUMN gst_number VARCHAR(50);

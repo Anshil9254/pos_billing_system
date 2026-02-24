@@ -1,0 +1,149 @@
+@model pos_billing_system.Models.ViewModels.RestockViewModel
+@{
+    ViewData["Title"] = "Restock Product";
+}
+
+<div class="container-fluid py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Index">Products</a></li>
+            <li class="breadcrumb-item active">Restock Product</li>
+        </ol>
+    </nav>
+
+    <h2 class="fw-bold mb-4">Restock Product</h2>
+
+    <form asp-action="Restock" method="post">
+        <input type="hidden" asp-for="ProductId" />
+
+        <div class="row g-4">
+            <!-- Product Info Card -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Restock Product</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex">
+                            <div class="product-image-large me-4">
+                                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                                {
+                                    <img src="@Model.ImageUrl" alt="@Model.ProductName" class="rounded" 
+                                         style="width: 150px; height: 150px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="product-placeholder-large rounded bg-light d-flex align-items-center justify-content-center"
+                                         style="width: 150px; height: 150px;">
+                                        <i class="bi bi-image display-4 text-muted"></i>
+                                    </div>
+                                }
+                                <div class="mt-2 text-center">
+                                    <span class="badge bg-warning">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>@Model.CurrentStock units
+                                    </span>
+                                    <span class="text-muted small d-block">$ (last)+</span>
+                                </div>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" id="currentStockCheck" checked disabled>
+                                    <label class="form-check-label small" for="currentStockCheck">
+                                        Current Stock: @Model.CurrentStock units
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h4 class="mb-2">@Model.ProductName</h4>
+                                <p class="text-muted mb-3">SKU, @Model.SKU</p>
+                                
+                                <div class="mb-2">
+                                    <span class="text-muted">Current Stock:</span>
+                                    <span class="fw-bold">@Model.CurrentStock</span>
+                                </div>
+                                <div class="mb-2">
+                                    <span class="text-muted">Low Stock Alert:</span>
+                                    <span class="fw-bold">@Model.LowStockAlert units</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Product Information</label>
+                            <textarea asp-for="Note" class="form-control" rows="3" placeholder="Add to-date note list."></textarea>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Restock Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <label class="form-label">Current Stock</label>
+                            <select class="form-select" disabled>
+                                <option>@Model.CurrentStock</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="StockToAdd" class="form-label">Stock to Add</label>
+                            <div class="input-group">
+                                <input asp-for="StockToAdd" class="form-control" id="stockToAdd">
+                                <button type="button" class="btn btn-outline-secondary" onclick="changeStock(-1)">
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="changeStock(1)">
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="StockToAdd" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">New Stock Level:</label>
+                            <span class="badge bg-success fs-6" id="newStockLevel">
+                                <i class="bi bi-check me-1"></i><span id="newStockValue">@(Model.CurrentStock + Model.StockToAdd)</span>
+                            </span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Note</label>
+                            <input type="text" class="form-control" placeholder="Optional note...">
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-end gap-2">
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Update Stock</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const currentStock = @Model.CurrentStock;
+        
+        function updateNewStock() {
+            const stockToAdd = parseInt(document.getElementById('stockToAdd').value) || 0;
+            document.getElementById('newStockValue').textContent = currentStock + stockToAdd;
+        }
+
+        function changeStock(delta) {
+            const input = document.getElementById('stockToAdd');
+            const newValue = Math.max(0, (parseInt(input.value) || 0) + delta);
+            input.value = newValue;
+            updateNewStock();
+        }
+
+        document.getElementById('stockToAdd').addEventListener('input', updateNewStock);
+    </script>
+}

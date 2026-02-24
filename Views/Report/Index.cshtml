@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-4">Reports</h2>
+
+    <div class="row g-4">
+        <!-- Sales Reports -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Sales Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a asp-action="Daily" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-calendar-day me-2 text-primary"></i>
+                                <strong>Daily Sales Report</strong>
+                                <p class="mb-0 small text-muted">View today's sales transactions</p>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                        <a asp-action="Monthly" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-calendar-month me-2 text-success"></i>
+                                <strong>Monthly Sales Report</strong>
+                                <p class="mb-0 small text-muted">View monthly sales summary</p>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                        <a asp-action="Custom" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-calendar-range me-2 text-info"></i>
+                                <strong>Custom Date Range</strong>
+                                <p class="mb-0 small text-muted">Generate reports for specific dates</p>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Reports -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-box-seam me-2"></i>Inventory Reports</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <a asp-action="Stock" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-boxes me-2 text-primary"></i>
+                                <strong>Stock Report</strong>
+                                <p class="mb-0 small text-muted">View current stock levels</p>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                        <a asp-action="LowStock" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-exclamation-triangle me-2 text-warning"></i>
+                                <strong>Low Stock Report</strong>
+                                <p class="mb-0 small text-muted">Items that need restocking</p>
+                            </div>
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

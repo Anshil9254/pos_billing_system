@@ -1,0 +1,179 @@
+@model pos_billing_system.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Store Dashboard";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="text-gold mb-1">Store Dashboard</h2>
+            <p class="text-muted mb-0">Welcome back, @User.Identity?.Name</p>
+        </div>
+        <div class="actions">
+            <button class="btn btn-outline-secondary me-2"><i class="bi bi-arrow-repeat"></i> Refresh</button>
+            <button class="btn btn-primary"><i class="bi bi-download"></i> Export Report</button>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-3 col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Total Products</p>
+                            <h3 class="mb-0">@Model.TotalProducts</h3>
+                        </div>
+                        <div class="icon-box bg-primary bg-opacity-10 p-2 rounded">
+                            <i class="bi bi-box-seam text-gold fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Low Stock</p>
+                            <h3 class="mb-0">@Model.LowStockProducts</h3>
+                        </div>
+                        <div class="icon-box bg-warning bg-opacity-10 p-2 rounded">
+                            <i class="bi bi-exclamation-triangle text-warning fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Today's Sales</p>
+                            <h3 class="mb-0">₹@Model.TodaySales.ToString("N2")</h3>
+                        </div>
+                        <div class="icon-box bg-success bg-opacity-10 p-2 rounded">
+                            <i class="bi bi-currency-rupee text-success fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card glass-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="text-muted mb-1">Transactions</p>
+                            <h3 class="mb-0">@Model.TodayTransactions</h3>
+                        </div>
+                        <div class="icon-box bg-info bg-opacity-10 p-2 rounded">
+                            <i class="bi bi-receipt text-info fs-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sales & Low Stock -->
+    <div class="row g-4">
+        <!-- Recent Sales -->
+        <div class="col-lg-8">
+            <div class="card glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Sales</h5>
+                    <a asp-controller="Report" asp-action="Daily" class="btn btn-sm btn-outline-secondary">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Bill #</th>
+                                    <th>Amount</th>
+                                    <th>Payment</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.RecentSales.Any())
+                                {
+                                    foreach (var sale in Model.RecentSales.Take(5))
+                                    {
+                                        <tr>
+                                            <td><span class="text-gold">#@sale.BillNumber</span></td>
+                                            <td class="fw-bold">₹@sale.Total.ToString("N2")</td>
+                                            <td>@sale.PaymentMethod</td>
+                                            <td class="text-muted">@sale.CreatedAt.ToString("hh:mm tt")</td>
+                                            <td><span class="badge badge-success">Completed</span></td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">No sales today</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock -->
+        <div class="col-lg-4">
+            <div class="card glass-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Low Stock Alerts</h5>
+                    <a asp-controller="Inventory" asp-action="LowStock" class="btn btn-sm btn-outline-secondary">Manage</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush bg-transparent">
+                        @if (Model.LowStockAlerts.Any())
+                        {
+                            foreach (var item in Model.LowStockAlerts.Take(5))
+                            {
+                                <div class="list-group-item bg-transparent border-bottom border-light-subtle d-flex justify-content-between align-items-center px-4 py-3">
+                                    <div>
+                                        <h6 class="mb-0">@item.ProductName</h6>
+                                        <small class="text-muted">SKU: @item.SKU</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge badge-warning mb-1">@item.CurrentStock Left</span>
+                                        <a asp-controller="Inventory" asp-action="Restock" asp-route-id="@item.ProductId" class="btn btn-xs btn-link text-gold p-0 d-block text-decoration-none">Restock</a>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="text-center py-4 text-muted">
+                                <i class="bi bi-check-circle fs-2 text-success mb-2"></i>
+                                <p class="mb-0">Everything in stock</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <!-- ... (Existing quick actions) ... -->
+    </div>
+</div>
+
+@section Scripts {
+    <!-- No Charts -->
+}

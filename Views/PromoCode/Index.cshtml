@@ -1,0 +1,98 @@
+@model IEnumerable<pos_billing_system.Models.PromoCode>
+
+@{
+    ViewData["Title"] = "Promo Codes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 text-gray-800">Promo Codes</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create New Code
+        </a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">All Promo Codes</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Type</th>
+                            <th>Value</th>
+                            <th>Scope</th>
+                            <th>Target</th>
+                            <th>Usage</th>
+                            <th>Valid Until</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="font-weight-bold">@item.Code</td>
+                                <td>@item.DiscountType</td>
+                                <td>
+                                    @if(item.DiscountType == "Percentage")
+                                    {
+                                        <span>@item.Value.ToString("0")%</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@item.Value.ToString("C")</span>
+                                    }
+                                </td>
+                                <td>@item.Scope</td>
+                                <td>
+                                    @if(item.TargetId.HasValue)
+                                    {
+                                        @item.TargetId 
+                                        <!-- In a real app, we'd join to get the name, but for now ID is okay or we optimize controller query -->
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Global</span>
+                                    }
+                                </td>
+                                <td>
+                                    @item.UsageCount 
+                                    @if(item.UsageLimit.HasValue)
+                                    {
+                                        <span> / @item.UsageLimit</span>
+                                    }
+                                </td>
+                                <td>@item.EndDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (item.IsActive && item.EndDate > DateTime.UtcNow)
+                                    {
+                                        <span class="badge badge-success">Active</span>
+                                    }
+                                    else if (!item.IsActive)
+                                    {
+                                        <span class="badge badge-secondary">Inactive</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">Expired</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.PromoId" class="btn btn-sm btn-info">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
