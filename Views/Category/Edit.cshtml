@@ -3,7 +3,13 @@
 @{
     ViewData["Title"] = "Edit Category";
 }
-
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Category" asp-action="Index">Categories</a></li>
+            <li class="breadcrumb-item active">Edit Categories</li>
+        </ol>
+    </nav>
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="glass-panel p-4">
@@ -34,7 +40,7 @@
         </div>
     </div>
 </div>
-
+</div>
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

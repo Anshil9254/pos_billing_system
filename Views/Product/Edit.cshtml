@@ -12,7 +12,6 @@
         </ol>
     </nav>
 
-    <h2 class="fw-bold mb-4">Edit Product</h2>
 
     <form asp-action="Edit" method="post" enctype="multipart/form-data">
         <input type="hidden" asp-for="ProductId" />
@@ -107,9 +106,9 @@
 
                         <div id="stockFields">
                             <div class="mb-3">
-                                <label class="form-label">Current Stock</label>
-                                <input type="text" class="form-control" value="@Model.StockQuantity" disabled>
-                                <small class="text-muted">To change stock, use the <a asp-controller="Inventory" asp-action="Restock" asp-route-id="@Model.ProductId">Restock</a> feature</small>
+                                <label asp-for="StockQuantity" class="form-label">Current Stock <span class="text-danger">*</span></label>
+                                <input asp-for="StockQuantity" type="number" class="form-control" min="0">
+                                <small class="text-muted">Edit directly to adjust stock. A stock log entry will be created automatically.</small>
                             </div>
 
                             <div class="mb-3">

@@ -3,7 +3,13 @@
 @{
     ViewData["Title"] = "Edit Staff Member";
 }
-
+<div class="container-fluid py-4">
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Staff" asp-action="Index">Staff</a></li>
+        <li class="breadcrumb-item active">Edit Staff</li>
+    </ol>
+</nav>
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="card glass-card">
@@ -72,7 +78,7 @@
         </div>
     </div>
 </div>
-
+</div>
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 }

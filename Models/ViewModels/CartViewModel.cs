@@ -4,7 +4,7 @@ namespace pos_billing_system.Models.ViewModels
     {
         public List<CartItem> Items { get; set; } = new();
         public decimal Subtotal => Items.Sum(i => i.Total);
-        public decimal TaxRate { get; set; } = 0.18m; // 18% GST
+        public decimal TaxRate { get; set; } = 0.18m; // 10% GST
         
         public string? DiscountCode { get; set; }
         public decimal DiscountAmount { get; set; }
@@ -23,6 +23,7 @@ namespace pos_billing_system.Models.ViewModels
         public string? ImageUrl { get; set; }
         public decimal Price { get; set; }
         public int Quantity { get; set; }
+        public int StockQuantity { get; set; } = int.MaxValue; // Available stock; MaxValue = unlimited
         public decimal Total => Price * Quantity;
     }
 

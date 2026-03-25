@@ -556,9 +556,9 @@
                                 <div class="item-price">₹@item.Price.ToString("N0")</div>
                             </div>
                             <div class="qty-controls">
-                                <button class="qty-btn" onclick="updateQty(@item.ProductId, @(item.Quantity - 1))">-</button>
+                                <button class="qty-btn" onclick="updateQty(@item.ProductId, @(item.Quantity - 1), @item.StockQuantity)">-</button>
                                 <div class="qty-val">@item.Quantity</div>
-                                <button class="qty-btn" onclick="updateQty(@item.ProductId, @(item.Quantity + 1))">+</button>
+                                <button class="qty-btn" onclick="updateQty(@item.ProductId, @(item.Quantity + 1), @item.StockQuantity)" @(item.Quantity >= item.StockQuantity ? "disabled" : "") title="@(item.Quantity >= item.StockQuantity ? "Maximum stock reached" : "")">+</button>
                             </div>
                         </div>
                     }
@@ -607,7 +607,7 @@
 
                 <!-- Logic for tax if needed, currently assumes included or calculated -->
                 <div class="summary-row">
-                    <span>Tax (18%)</span>
+                    <span>Tax (10%)</span>
                     <span>₹@cart.Tax.ToString("N2")</span>
                 </div>
                 <div class="summary-row total">
@@ -623,7 +623,7 @@
                         @{
                             bool canPartialPay = User.IsInRole("Admin") || User.IsInRole("Manager");
                         }
-                        <input type="number" id="paidAmount" class="form-control" value="@cart.Total" oninput="calculateBalance(@cart.Total)" @(canPartialPay ? "" : "readonly")>
+                        <input type="number" id="paidAmount" class="form-control" value="@cart.Total.ToString("F2")" step="0.01" oninput="calculateBalance(@cart.Total)" @(canPartialPay ? "" : "readonly")>
                     </div>
                     <div id="balanceDisplay" class="text-danger small mt-1 fw-bold" style="display:none;">
                         Balance: ₹<span>0.00</span>
@@ -800,7 +800,7 @@
                 }
             } else {
                 // Cash/UPI/Card
-                $('#paidAmount').val(@cart.Total);
+                $('#paidAmount').val(@cart.Total.ToString("F2"));
                 if (canPartialPay) {
                     $('#paidAmount').prop('readonly', false);
                 } else {

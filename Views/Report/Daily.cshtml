@@ -5,7 +5,7 @@
 }
 
 <div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
         <h2 class="fw-bold mb-0">Daily Sales Report</h2>
         <div>
             <form asp-action="Daily" method="get" class="d-inline-flex align-items-center gap-2">
@@ -24,7 +24,7 @@
     </div>
 
     <!-- Summary Cards -->
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-4 d-print-none">
         <div class="col-md-4">
             <div class="card bg-primary text-white">
                 <div class="card-body">
@@ -54,7 +54,7 @@
     <!-- Payment Method Breakdown -->
     @if (Model.SalesByPaymentMethod.Any())
     {
-        <div class="card mb-4">
+        <div class="card mb-4 d-print-none">
             <div class="card-header">
                 <h5 class="mb-0">Sales by Payment Method</h5>
             </div>
@@ -78,9 +78,15 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Transactions - @reportDate.ToString("MMMM dd, yyyy")</h5>
-            <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i>Print
-            </button>
+            <div class="d-flex gap-2">
+                <a asp-action="DownloadDailyPdf" asp-route-date="@reportDate.ToString("yyyy-MM-dd")" asp-route-storeId="@ViewBag.CurrentStoreId"
+                   class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                </a>
+                <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i>Print
+                </button>
+            </div>
         </div>
         <div class="card-body p-0">
             @if (Model.Items.Any())
@@ -111,9 +117,9 @@
                                     <td>@item.Date.ToString("hh:mm tt")</td>
                                     <td>@item.Cashier</td>
                                     <td>@item.ItemCount items</td>
-                                    <td class="text-end">$@item.Subtotal.ToString("N2")</td>
-                                    <td class="text-end">$@item.Tax.ToString("N2")</td>
-                                    <td class="text-end fw-bold">$@item.Total.ToString("N2")</td>
+                                    <td class="text-end">₹@item.Subtotal.ToString("N2")</td>
+                                    <td class="text-end">₹@item.Tax.ToString("N2")</td>
+                                    <td class="text-end fw-bold">₹@item.Total.ToString("N2")</td>
                                     <td><span class="badge bg-secondary">@item.PaymentMethod</span></td>
                                 </tr>
                             }
@@ -121,9 +127,9 @@
                         <tfoot class="table-light">
                             <tr>
                                 <th colspan="4">Total</th>
-                                <th class="text-end">$@Model.Items.Sum(i => i.Subtotal).ToString("N2")</th>
-                                <th class="text-end">$@Model.Items.Sum(i => i.Tax).ToString("N2")</th>
-                                <th class="text-end">$@Model.TotalSales.ToString("N2")</th>
+                                <th class="text-end">₹@Model.Items.Sum(i => i.Subtotal).ToString("N2")</th>
+                                <th class="text-end">₹@Model.Items.Sum(i => i.Tax).ToString("N2")</th>
+                                <th class="text-end">₹@Model.TotalSales.ToString("N2")</th>
                                 <th></th>
                             </tr>
                         </tfoot>

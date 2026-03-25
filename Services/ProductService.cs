@@ -267,8 +267,24 @@ namespace pos_billing_system.Services
             // Update inventory
             if (product.Inventory != null)
             {
+                int oldQty = product.Inventory.Quantity;
+                product.Inventory.Quantity = model.StockQuantity;
                 product.Inventory.LowStockThreshold = model.LowStockAlert;
                 product.Inventory.LastUpdated = DateTime.UtcNow;
+
+                // Log the stock adjustment if quantity changed
+                if (oldQty != model.StockQuantity)
+                {
+                    var stockLog = new StockLog
+                    {
+                        ProductId = product.ProductId,
+                        ChangeType = model.StockQuantity >= oldQty ? StockChangeType.In : StockChangeType.Out,
+                        Quantity = Math.Abs(model.StockQuantity - oldQty),
+                        Remarks = "Manual adjustment via Edit Product",
+                        CreatedAt = DateTime.UtcNow
+                    };
+                    _context.StockLogs.Add(stockLog);
+                }
             }
 
             await _context.SaveChangesAsync();

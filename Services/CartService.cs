@@ -30,8 +30,12 @@ namespace pos_billing_system.Services
 
         public void AddToCart(int productId, int quantity = 1)
         {
-            var product = _context.Products.Find(productId);
+            var product = _context.Products
+                .Include(p => p.Inventory)
+                .FirstOrDefault(p => p.ProductId == productId);
             if (product == null) return;
+
+            int availableStock = product.Inventory?.Quantity ?? int.MaxValue;
 
             var cart = GetCartFromSession();
             var existingItem = cart.Items.FirstOrDefault(i => i.ProductId == productId);
@@ -39,6 +43,7 @@ namespace pos_billing_system.Services
             if (existingItem != null)
             {
                 existingItem.Quantity += quantity;
+                existingItem.StockQuantity = availableStock; // refresh stock cap
             }
             else
             {
@@ -48,7 +53,8 @@ namespace pos_billing_system.Services
                     ProductName = product.ProductName,
                     ImageUrl = product.ImageUrl,
                     Price = product.Price,
-                    Quantity = quantity
+                    Quantity = quantity,
+                    StockQuantity = availableStock
                 });
             }
 

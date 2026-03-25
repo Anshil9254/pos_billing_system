@@ -3,8 +3,15 @@
 @{
     ViewData["Title"] = "Add Staff Member";
 }
-
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Staff" asp-action="Index">Staff</a></li>
+            <li class="breadcrumb-item active">Add New Staff</li>
+        </ol>
+    </nav>
 <div class="row justify-content-center">
+    
     <div class="col-md-6">
         <div class="card glass-card">
             <div class="card-header border-0">
@@ -90,6 +97,7 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {

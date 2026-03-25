@@ -3,7 +3,13 @@
 @{
     ViewData["Title"] = "Create Category";
 }
-
+<div class="container-fluid py-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Category" asp-action="Index">Categories</a></li>
+            <li class="breadcrumb-item active">Add New Categories </li>
+        </ol>
+    </nav>
 <div class="row justify-content-center">
     <div class="col-md-6">
         <div class="glass-panel p-4">
@@ -31,6 +37,7 @@
             </form>
         </div>
     </div>
+</div>
 </div>
 
 @section Scripts {

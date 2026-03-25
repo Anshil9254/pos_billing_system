@@ -313,7 +313,6 @@ a {
 
 .table tbody tr:hover {
     background: rgba(255, 255, 255, 0.05);
-    transform: scale(1.005);
 }
 
 .table td {
@@ -398,12 +397,14 @@ a {
         display: none !important;
     }
 
-    /* Reset background and remove shadows */
+    /* Reset background, remove shadows, and allow overflow/heights for full printing */
     body,
+    html,
     .app-container,
     .main-content,
     .content-wrapper,
-    .card {
+    .card,
+    .table-responsive {
         background-color: white !important;
         background: white !important;
         box-shadow: none !important;
@@ -411,12 +412,22 @@ a {
         margin: 0 !important;
         padding: 0 !important;
         width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        overflow: visible !important;
+        position: static !important;
     }
 
     /* Force tables to expand to full document width cleanly */
     .table {
         width: 100% !important;
         border-collapse: collapse !important;
+        page-break-inside: auto !important;
+    }
+
+    .table tr {
+        page-break-inside: avoid !important;
+        page-break-after: auto !important;
     }
 
     .table th,

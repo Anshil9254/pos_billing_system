@@ -2,9 +2,24 @@ wwwroot\css\site.css
 wwwroot\favicon.ico
 wwwroot\images\page\bg.png
 wwwroot\images\page\LOGIN .jpg
+wwwroot\images\products\14e5ff28-6ec3-49fe-ba3c-0f7750c0e76b_shampoo.jpg
+wwwroot\images\products\26d99e65-3157-4c1b-9bb3-257765e31d5d_chatakapataka.jpg
+wwwroot\images\products\3a622564-8acb-472e-be34-1f2499e25f93_aata.jpg
+wwwroot\images\products\5e8a8d0e-ba37-4dcb-ae8b-61c4b13739ee_gold.jpg
 wwwroot\images\products\69033674-26b3-41e0-95ef-b0cbee63af0c_dark-mahadev-hd-5dzy0yidybzw6ar8.jpg
-wwwroot\images\products\6a3ea0fe-ba75-4071-9f16-3a40bf3770ac_CE_A_03_ANSIL BHUVA_Assigment-1_Image.png
+wwwroot\images\products\6967a4c8-654f-4313-af21-889caa4d8eb3_40053581_2-balaji-cream-onion-chips.jpg
+wwwroot\images\products\8f4dbfe9-fb3d-47d7-9b03-8cde11e5681c_Crunchem__Pizzy_Masala_Wafers_Carousal.jpg
+wwwroot\images\products\9745fe89-2611-42f8-97d4-3f9e450d9371_lassi.jpg
+wwwroot\images\products\9e511c92-0a84-4092-b5cc-a6ac04198766_butter.jpg
+wwwroot\images\products\b2b69de8-1e8d-4dae-b149-e41cf2a82c89_tomato.jpg
+wwwroot\images\products\ca647ddd-dc25-4796-a651-afab9c2a68d2_cococola.jpg
+wwwroot\images\products\cdf24b7b-3dd1-4eb9-8f86-342416186840_closeup.jpg
+wwwroot\images\products\dce74b50-7cb7-4697-a1b5-40e508922457_chees.jpg
+wwwroot\images\products\e78c3e8c-93f6-435b-a5d1-728e99889ee2_doveshop.jpg
+wwwroot\images\products\ebc3d4a8-9bfd-4efa-bd79-7e05b957038e_masala.jpg
+wwwroot\images\products\f5c3e826-19fc-4ec5-8863-b6af80ff1e2c_dietecoke.png
 wwwroot\images\products\f8ab3c93-4776-4ed0-9a0f-54fe6175acce_CE_A_03_ANSIL BHUVA_Assigment-1_Image.png
+wwwroot\images\products\fcb2a80e-7e73-4267-bd34-164ff1bdfefd_tide.jpg
 wwwroot\js\site.js
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css
 wwwroot\lib\bootstrap\dist\css\bootstrap-grid.css.map

@@ -3,7 +3,13 @@
 @{
     ViewData["Title"] = "Staff Management";
 }
-
+<div class="container-fluid py-4">
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Staff" asp-action="Index">Staff</a></li>
+        <li class="breadcrumb-item active">Staff Management</li>
+    </ol>
+</nav>
 <div class="row mb-4 align-items-center">
     <div class="col">
         <h2 class="fw-bold text-primary">Staff Management</h2>
@@ -86,4 +92,5 @@
             </table>
         </div>
     </div>
+</div>
 </div>
