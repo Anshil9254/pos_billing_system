@@ -393,89 +393,158 @@ a {
     .actions,
     form,
     .btn,
-    .card-header .btn {
+    .card-header .btn,
+    .d-print-none {
         display: none !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
-    /* Reset background, remove shadows, and allow overflow/heights for full printing */
+    /* Break the flex layout — force everything to block flow */
+    .app-container {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    .main-content {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        position: static !important;
+    }
+
+    .content-wrapper {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        padding-bottom: 0 !important;
+        position: static !important;
+    }
+
+    /* Reset background, remove shadows */
     body,
-    html,
-    .app-container,
-    .main-content,
-    .content-wrapper,
-    .card,
-    .table-responsive {
+    html {
         background-color: white !important;
+        background: white !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .card,
+    .glass-card {
         background: white !important;
         box-shadow: none !important;
         border: none !important;
         margin: 0 !important;
         padding: 0 !important;
-        width: 100% !important;
-        height: auto !important;
-        min-height: auto !important;
-        overflow: visible !important;
-        position: static !important;
+        transform: none !important;
     }
 
-    /* Force tables to expand to full document width cleanly */
+    .card:hover,
+    .glass-card:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .card-header {
+        background: white !important;
+        border-bottom: 2px solid #333 !important;
+        padding: 8px 0 !important;
+        margin-bottom: 4px !important;
+    }
+
+    .card-body {
+        padding: 0 !important;
+        border: none !important;
+        margin: 0 !important;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+        width: 100% !important;
+    }
+
+    /* Force tables to print cleanly */
     .table {
         width: 100% !important;
         border-collapse: collapse !important;
+        border-spacing: 0 !important;
         page-break-inside: auto !important;
     }
 
     .table tr {
         page-break-inside: avoid !important;
         page-break-after: auto !important;
+        background: none !important;
     }
 
     .table th,
     .table td {
-        border: 1px solid #ddd !important;
-        padding: 8px !important;
+        border: 1px solid #999 !important;
+        padding: 6px 10px !important;
         color: black !important;
+        font-size: 11px !important;
+        border-radius: 0 !important;
     }
 
     .table thead th {
-        background-color: #f8f9fa !important;
+        background-color: #e9ecef !important;
         color: black !important;
+        font-weight: 700 !important;
+        font-size: 10px !important;
+        text-transform: uppercase !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
-    /* Ensure text colors are printed as black for readability */
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    p,
-    td,
-    th,
-    span {
+    .table tfoot th {
+        background-color: #f0f0f0 !important;
+        font-weight: 700 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .table tbody tr:hover {
+        background: none !important;
+    }
+
+    /* Ensure text colors are printed as black */
+    h1, h2, h3, h4, h5, h6, p, td, th, span, code {
         color: black !important;
     }
 
-    /* Summary cards adjustments */
-    .card-body h6,
-    .card-body h2,
-    .card-body h3,
-    .card-body h4 {
+    .badge {
+        border: 1px solid #666 !important;
+        background: transparent !important;
         color: black !important;
+        padding: 2px 6px !important;
+        font-size: 10px !important;
+        border-radius: 3px !important;
     }
 
-    .card-body {
-        border: 1px solid #ddd !important;
-        padding: 10px !important;
-        margin-bottom: 20px !important;
-        page-break-inside: avoid;
+    /* Container fluid reset */
+    .container-fluid {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+
+    .row {
+        margin: 0 !important;
     }
 
     /* Page Setup */
     @page {
-        margin: 1cm;
-        size: auto;
+        margin: 1.5cm;
+        size: A4;
     }
 }

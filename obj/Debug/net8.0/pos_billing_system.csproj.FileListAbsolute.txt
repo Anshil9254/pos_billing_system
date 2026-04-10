@@ -326,10 +326,10 @@ C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\staticw
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\staticwebassets.build.json.cache
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\staticwebassets.development.json
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\staticwebassets.build.endpoints.json
-C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\pos_bill.ADB2AF7B.Up2Date
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\pos_billing_system.dll
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\refint\pos_billing_system.dll
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\pos_billing_system.pdb
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\pos_billing_system.genruntimeconfig.cache
 C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\ref\pos_billing_system.dll
+C:\anshil\New folder\ASP.NET\POS\mvc\pos_billing_system\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
