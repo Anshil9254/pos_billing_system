@@ -200,5 +200,17 @@ namespace pos_billing_system.Controllers
             var pdf = _pdfService.GenerateStockReportPdf(report, "Low Stock Alert Report");
             return File(pdf, "application/pdf", $"LowStock_Report_{DateTime.Today:yyyy-MM-dd}.pdf");
         }
+
+        [HttpGet]
+        public async Task<IActionResult> DownloadStockPdf(int? storeId)
+        {
+            var storeIdClaim = User.FindFirst("StoreId");
+            int? userStoreId = storeIdClaim != null ? int.Parse(storeIdClaim.Value) : null;
+            if (!User.IsInRole("Admin")) storeId = userStoreId;
+
+            var report = await _reportService.GetStockReportAsync(storeId);
+            var pdf = _pdfService.GenerateStockReportPdf(report, "Stock Report");
+            return File(pdf, "application/pdf", $"Stock_Report_{DateTime.Today:yyyy-MM-dd}.pdf");
+        }
     }
 }

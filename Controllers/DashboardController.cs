@@ -9,10 +9,12 @@ namespace pos_billing_system.Controllers
     public class DashboardController : Controller
     {
         private readonly IInventoryService _inventoryService;
+        private readonly IPdfService _pdfService;
 
-        public DashboardController(IInventoryService inventoryService)
+        public DashboardController(IInventoryService inventoryService, IPdfService pdfService)
         {
             _inventoryService = inventoryService;
+            _pdfService = pdfService;
         }
 
         public async Task<IActionResult> Index()
@@ -42,6 +44,27 @@ namespace pos_billing_system.Controllers
             }
 
             return View(dashboard);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportReport()
+        {
+            var user = await _inventoryService.GetCurrentUserAsync(User);
+            if (user == null) return Forbid();
+
+            DashboardViewModel dashboard;
+
+            if (user.Role.RoleName == "Admin")
+            {
+                dashboard = await _inventoryService.GetDashboardDataAsync();
+            }
+            else
+            {
+                dashboard = await _inventoryService.GetDashboardDataAsync(user.StoreId);
+            }
+
+            var pdf = _pdfService.GenerateDashboardReportPdf(dashboard);
+            return File(pdf, "application/pdf", $"Dashboard_Report_{DateTime.Today:yyyy-MM-dd}.pdf");
         }
     }
 }
