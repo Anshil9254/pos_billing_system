@@ -8,5 +8,6 @@ namespace pos_billing_system.Services
         byte[] GenerateInvoice(Bill bill);
         byte[] GenerateSalesReportPdf(SalesReportViewModel report, string title, string subtitle);
         byte[] GenerateStockReportPdf(StockReportViewModel report, string title);
+        byte[] GenerateDashboardReportPdf(DashboardViewModel dashboard);
     }
 }
