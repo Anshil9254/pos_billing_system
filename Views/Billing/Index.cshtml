@@ -992,7 +992,7 @@
                  $.get('/Billing/GetCustomerHistory?customerId=' + cid, function(d) {
                      if(d && d.totalDebt !== undefined) {
                          $('#custDebtInfo').show();
-                         $('#custDebtAmount').text('$' + d.totalDebt.toFixed(2));
+                         $('#custDebtAmount').text('₹' + d.totalDebt.toFixed(2));
                      }
                  });
              }

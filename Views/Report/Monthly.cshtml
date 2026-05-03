@@ -71,17 +71,25 @@
             <div class="card-header">
                 <h5 class="mb-0">Sales by Payment Method</h5>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    @foreach (var method in Model.SalesByPaymentMethod)
-                    {
-                        <div class="col-md-3">
-                            <div class="text-center p-3 border rounded">
-                                <h4 class="mb-1">₹@method.Value.ToString("N2")</h4>
-                                <p class="text-muted mb-0">@method.Key</p>
-                            </div>
-                        </div>
-                    }
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Method</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var method in Model.SalesByPaymentMethod)
+                            {
+                                <tr>
+                                    <td>@method.Key</td>
+                                    <td class="text-end">₹@method.Value.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -91,9 +99,15 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Transactions - @reportPeriod</h5>
-            <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i>Print
-            </button>
+            <div class="d-flex gap-2">
+                <a asp-action="DownloadMonthlyPdf" asp-route-year="@year" asp-route-month="@month" asp-route-storeId="@ViewBag.CurrentStoreId"
+                   class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                </a>
+                <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i>Print
+                </button>
+            </div>
         </div>
         <div class="card-body p-0">
             @if (Model.Items.Any())
@@ -129,7 +143,7 @@
                                     <td class="text-end">₹@item.Subtotal.ToString("N2")</td>
                                     <td class="text-end">₹@item.Tax.ToString("N2")</td>
                                     <td class="text-end fw-bold">₹@item.Total.ToString("N2")</td>
-                                    <td><span class="badge bg-secondary">@item.PaymentMethod</span></td>
+                                    <td>@item.PaymentMethod</td>
                                 </tr>
                             }
                         </tbody>

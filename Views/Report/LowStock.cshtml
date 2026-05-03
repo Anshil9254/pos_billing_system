@@ -53,9 +53,15 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Products Requiring Restock</h5>
-            <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i>Print
-            </button>
+            <div class="d-flex gap-2">
+                <a asp-action="DownloadLowStockPdf" asp-route-storeId="@ViewBag.CurrentStoreId"
+                   class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                </a>
+                <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i>Print
+                </button>
+            </div>
         </div>
         <div class="card-body p-0">
             @if (Model.Items.Any())

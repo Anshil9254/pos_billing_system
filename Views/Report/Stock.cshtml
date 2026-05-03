@@ -62,8 +62,17 @@
 
     <!-- Stock Table -->
     <div class="card">
-        <div class="card-header">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Inventory Details</h5>
+            <div class="d-flex gap-2">
+                <a asp-action="DownloadStockPdf" asp-route-storeId="@ViewBag.CurrentStoreId"
+                   class="btn btn-danger btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+                </a>
+                <button class="btn btn-outline-primary btn-sm" onclick="window.print()">
+                    <i class="bi bi-printer me-1"></i>Print
+                </button>
+            </div>
         </div>
         <div class="card-body p-0">
             @if (Model.Items.Any())
